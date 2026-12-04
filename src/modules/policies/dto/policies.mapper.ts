@@ -13,6 +13,7 @@ class PoliciesMapper {
     const entity: Policy = new Policy();
 
     entity.type = policiesSaveDto.type;
+    entity.active = true;
     entity.coverage = policiesSaveDto.coverage;
     entity.issuedAt = policiesSaveDto.issuedAt;
     entity.expiresAt = policiesSaveDto.expiresAt;
