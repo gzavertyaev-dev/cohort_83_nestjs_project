@@ -9,9 +9,9 @@ class Policy {
   id: number;
   @Column({ type: 'enum', enum: INSURANCE_TYPES })
   type: INSURANCE_TYPES;
-  @ManyToOne((): typeof User => User)
+  @ManyToOne((): typeof User => User, { nullable: false })
   holder: User;
-  @ManyToOne((): typeof User => User)
+  @ManyToOne((): typeof User => User, { nullable: false })
   agent: User;
   @Column()
   coverage: number;

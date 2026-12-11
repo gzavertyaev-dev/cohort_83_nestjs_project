@@ -24,6 +24,12 @@ class PoliciesService {
   ): Promise<PoliciesResponseDto> {
     const entity: Policy =
       this.mapper.mapPolicyCreateDtoToEntity(policyCreateDto);
+    entity.agent = await this.usersService.getActiveEntityById(
+      policyCreateDto.agentId,
+    );
+    entity.holder = await this.usersService.getActiveEntityById(
+      policyCreateDto.holderId,
+    );
 
     await this.repository.createPolicy(entity);
     return this.mapper.mapEntityToPolicyResponseDto(entity);
