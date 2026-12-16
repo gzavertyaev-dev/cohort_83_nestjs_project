@@ -9,7 +9,6 @@ import {
   PoliciesCreateDto,
   PoliciesResponseDto,
 } from './dto/index.js';
-import User from '../users/users.entity.js';
 
 @Injectable()
 class PoliciesService {
@@ -71,24 +70,6 @@ class PoliciesService {
 
     if (policy && !policy.active) {
       policy.active = true;
-      await this.repository.createPolicy(policy);
-    }
-  }
-
-  async setActiveUserToActivePolicy(
-    policyId: number,
-    holderId: number,
-    agentId: number,
-  ): Promise<void> {
-    const policy: Policy | null = await this.getActiveEntityById(policyId);
-    const holder: User | null =
-      await this.usersService.getActiveEntityById(holderId);
-    const agent: User | null =
-      await this.usersService.getActiveEntityById(agentId);
-
-    if (policy && agent && holder) {
-      policy.agent = agent;
-      policy.holder = holder;
       await this.repository.createPolicy(policy);
     }
   }

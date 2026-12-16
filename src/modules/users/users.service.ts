@@ -10,6 +10,11 @@ import {
   UserUpdateDTO,
   UsersMapper,
 } from './dto/index.js';
+import {
+  EntityCreateException,
+  EntityNotFoundException,
+  EntityUpdateException,
+} from '../../exceptions/index.js';
 
 @Injectable()
 class UsersService {
@@ -20,6 +25,14 @@ class UsersService {
 
   // Создание пользователя
   async createUser(userCreateDto: UserCreateDTO): Promise<UserResponseDto> {
+    const isEmailExists: boolean = await this.repository.checkIsEmailExists(
+      userCreateDto.email,
+    );
+
+    if (isEmailExists) {
+      throw new EntityCreateException('User', 'email');
+    }
+
     const entity: User = this.mapper.mapUserCreateDtoToEntity(userCreateDto);
 
     await this.repository.createUser(entity);
@@ -30,15 +43,19 @@ class UsersService {
   async getAllActiveUsers(): Promise<UserResponseDto[]> {
     const users: User[] = await this.repository.findAllActiveUsers();
 
+    if (users.length === 0) {
+      throw new EntityNotFoundException('User');
+    }
+
     return this.mapper.mapEntityListToUserResponseDtoList(users);
   }
 
   // Получить активного пользователя по id
   async getActiveEntityById(id: number): Promise<User> {
-    const user: User| null = await this.repository.findUserById(id);
+    const user: User | null = await this.repository.findUserById(id);
 
     if (!user || !user.active) {
-      throw new Error();
+      throw new EntityNotFoundException('User', id);
     }
 
     return user;
@@ -57,9 +74,11 @@ class UsersService {
     if (foundedUser) {
       foundedUser.name = updateDto.newName;
       await this.repository.createUser(foundedUser);
+    } else {
+      throw new EntityNotFoundException('User', id);
     }
   }
-  
+
   // Удалить пользователя по id(по факту мы его не удалем из БД, а просто меняем статус пользователя active === false)
   async deleteUserById(id: number): Promise<void> {
     const userForDelete: User | null = await this.repository.findUserById(id);
@@ -67,6 +86,8 @@ class UsersService {
     if (userForDelete) {
       userForDelete.active = false;
       await this.repository.createUser(userForDelete);
+    } else {
+      throw new EntityNotFoundException('User', id);
     }
   }
 
@@ -77,6 +98,8 @@ class UsersService {
     if (userForRestore && !userForRestore.active) {
       userForRestore.active = true;
       await this.repository.createUser(userForRestore);
+    } else {
+      throw new EntityNotFoundException('User', id);
     }
   }
 
@@ -85,8 +108,16 @@ class UsersService {
     const user: User | null = await this.repository.findUserById(id);
 
     if (user) {
+      if (user.role === role) {
+        throw new EntityUpdateException(
+          `User with id ${id} already has a role ${role}`,
+        );
+      }
+      
       user.role = role;
       await this.repository.createUser(user);
+    } else {
+      throw new EntityNotFoundException('User', id);
     }
   }
 }

@@ -36,6 +36,10 @@ class UsersRepository {
   async deleteUserById(id: number): Promise<void> {
     await this.repository.delete(id);
   }
+
+  async checkIsEmailExists(email: string): Promise<boolean> {
+    return this.repository.existsBy({ email });
+  }
 }
 
 export default UsersRepository;

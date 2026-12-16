@@ -53,16 +53,6 @@ class PoliciesController {
   ): Promise<void> {
     await this.service.restoreById(id);
   }
-
-  @Put(':policyId/add-holder/:holderId/add-agent/:agentId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async setActiveUserToActivePolicyRequest(
-    @Param('policyId', ParseIntPipe) policyId: number,
-    @Param('holderId', ParseIntPipe) holderId: number,
-    @Param('agentId', ParseIntPipe) agentId: number,
-  ): Promise<void> {
-    await this.service.setActiveUserToActivePolicy(policyId, holderId, agentId);
-  }
 }
 
 export default PoliciesController;
