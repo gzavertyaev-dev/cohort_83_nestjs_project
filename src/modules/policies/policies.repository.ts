@@ -39,6 +39,11 @@ class PoliciesRepository {
   async deletePolicy(id: number): Promise<void> {
     await this.respository.delete(id);
   }
+
+  async checkIsPolicyExists(policy: Policy): Promise<boolean> {
+    const { id, active, ...restPolicy } = policy;
+    return this.respository.existsBy({ ...restPolicy });
+  }
 }
 
 export default PoliciesRepository;
